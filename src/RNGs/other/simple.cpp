@@ -1623,12 +1623,23 @@ namespace PractRand {
 					// TriopsRandom
 					// Passes 256TB with no anomalies.
 					// Period is 2 to the 192.
+					// const uint64_t a = (state0 ^ state0 >> 31) * 0x3C79AC492BA7B653UL;
+					// const uint64_t b = (state1 ^ state1 >> 29) * 0x1C69B3F74AC4AE35UL;
+					// const uint64_t c = (state2 ^ state2 >> 30) * 0xBEA225F9EB34556DUL;
+					// state0 += 0xB492F903DF242A79L;
+					// state1 += 0x9EF49B69C6820771L + a + std::countl_zero(a);
+					// state2 += 0x83A9A7D23771CD09L + b + std::countl_zero(a | b);
+					// return a + b + c;
+
+					// TriopsReducedRandom
+					// Passes 256TB with no anomalies.
+					// Period is 2 to the 192.
 					const uint64_t a = (state0 ^ state0 >> 31) * 0x3C79AC492BA7B653UL;
 					const uint64_t b = (state1 ^ state1 >> 29) * 0x1C69B3F74AC4AE35UL;
 					const uint64_t c = (state2 ^ state2 >> 30) * 0xBEA225F9EB34556DUL;
 					state0 += 0xB492F903DF242A79L;
-					state1 += 0x9EF49B69C6820771L + a + std::countl_zero(a);
-					state2 += 0x83A9A7D23771CD09L + b + std::countl_zero(a | b);
+					state1 += a + std::countl_zero(a);
+					state2 += b + std::countl_zero(a | b);
 					return a + b + c;
 
 				}
