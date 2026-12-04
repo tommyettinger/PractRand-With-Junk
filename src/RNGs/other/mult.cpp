@@ -4748,17 +4748,37 @@ namespace PractRand {
 					// Passes 128TB with no anomalies.
 					// Minimum period is 2 to the 32.
 					// The all-zero state is permitted.
-					const uint32_t a = stateA;
-					const uint32_t b = stateB;
-					const uint32_t c = stateC;
-					const uint32_t d = stateD;
-					stateA = a + 777777777u;
-					stateB = 3323815723u * d + a;
-					stateC = c - b;
-					stateC = rotate32(stateC, 6);
-					stateD = d - c;
-					stateD = rotate32(stateD, 22);
-					return b;
+					// const uint32_t a = stateA;
+					// const uint32_t b = stateB;
+					// const uint32_t c = stateC;
+					// const uint32_t d = stateD;
+					// stateA = a + 777777777u;
+					// stateB = 3323815723u * d + a;
+					// stateC = c - b;
+					// stateC = rotate32(stateC, 6);
+					// stateD = d - c;
+					// stateD = rotate32(stateD, 22);
+					// return b;
+
+					// Fails abruptly at 512GB, no anomalies before:
+// rng=ta32, seed=0x0
+// length= 512 gigabytes (2^39 bytes), time= 772 seconds
+//   Test Name                         Raw       Processed     Evaluation
+//   [Low4/32]Gap-16:B                 R=  +6.9  p =  7.9e-6   mildly suspicious
+//   [Low4/32]FPF-14+6/16:(0,14-0)     R= +15.2  p =  1.1e-13    FAIL
+//   [Low4/32]FPF-14+6/16:(1,14-0)     R=  +9.7  p =  1.5e-8   suspicious
+//   [Low4/32]FPF-14+6/16:all          R= +11.0  p =  9.1e-10   VERY SUSPICIOUS
+//   ...and 948 test result(s) without anomalies
+					const uint32_t a = (stateA ^ stateA >> 21) * 333333333u;
+					const uint32_t b = (stateB ^ stateB >> 11) * 555555555u;
+					uint32_t c = stateC + a + b;
+					// c = (c ^ c >> 16) * 0xe00332d3;
+					// c = (c ^ c >> 15) * 0x549a3597;
+					// c = (c ^ c >> 15);
+					stateA += 777777777u;
+					stateB += a + std::countl_zero(a);
+					stateC += b + std::countl_zero(a&b);
+					return c;
 				}
 
 				std::string ta32::get_name() const { return "ta32"; }
