@@ -4760,25 +4760,19 @@ namespace PractRand {
 					// stateD = rotate32(stateD, 22);
 					// return b;
 
-					// Fails abruptly at 512GB, no anomalies before:
-// rng=ta32, seed=0x0
-// length= 512 gigabytes (2^39 bytes), time= 772 seconds
-//   Test Name                         Raw       Processed     Evaluation
-//   [Low4/32]Gap-16:B                 R=  +6.9  p =  7.9e-6   mildly suspicious
-//   [Low4/32]FPF-14+6/16:(0,14-0)     R= +15.2  p =  1.1e-13    FAIL
-//   [Low4/32]FPF-14+6/16:(1,14-0)     R=  +9.7  p =  1.5e-8   suspicious
-//   [Low4/32]FPF-14+6/16:all          R= +11.0  p =  9.1e-10   VERY SUSPICIOUS
-//   ...and 948 test result(s) without anomalies
-					const uint32_t a = (stateA ^ stateA >> 21) * 333333333u;
-					const uint32_t b = (stateB ^ stateB >> 11) * 555555555u;
-					uint32_t c = stateC + a + b;
+					// Passes 256TB with no anomalies.
+					// Period is 2 to the 96.
+					// 1D equidistributed across 32-bit outputs.
+					const uint32_t a = (stateA ^ stateA >> 15) * 111111111u;
+					const uint32_t b = (stateB ^ stateB >> 14) * 333333333u;
+					const uint32_t c = (stateC ^ stateC >> 13) * 555555555u;
 					// c = (c ^ c >> 16) * 0xe00332d3;
 					// c = (c ^ c >> 15) * 0x549a3597;
 					// c = (c ^ c >> 15);
 					stateA += 777777777u;
 					stateB += a + std::countl_zero(a);
 					stateC += b + std::countl_zero(a&b);
-					return c;
+					return a + b + c;
 				}
 
 				std::string ta32::get_name() const { return "ta32"; }
