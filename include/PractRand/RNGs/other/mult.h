@@ -560,7 +560,6 @@ namespace PractRand {
 					Uint64 raw64();
 					std::string get_name() const;
 					void walk_state(StateWalkingObject *);
-					//void seed(Uint64 seed);
 				};
 				class moverCounter32 : public vRNG32 {
 					Uint32 a, b;

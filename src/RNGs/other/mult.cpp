@@ -4910,6 +4910,9 @@ namespace PractRand {
 					uint64_t z = (state += UINT64_C(0x6C8E9CF570932BD5));
 					z ^= (z >> 26) * (stream *= UINT64_C(0x2545F4914F6CDD1D));
 					return z ^ (~z) >> 26; //UINT64_C(0x9E3779B97F4A7BB5) -
+					// uint64_t z = state ^ stream;
+					// stream += std::countl_zero((state += 7777777777777777777));
+					// return z ^ (~z) >> 26; //UINT64_C(0x9E3779B97F4A7BB5) -
 				}
 
 				std::string vortex::get_name() const { return "vortex"; }
@@ -5216,12 +5219,45 @@ namespace PractRand {
 					//  Test Name                         Raw       Processed     Evaluation
 					//  [Low1/64]BCFN(2+4,13-0,T)         R= +11.8  p =  7.2e-6   unusual
 					//  ...and 1019 test result(s) without anomalies
-					uint64_t x = (a = a + 5555555555555555555ULL + b);
-					b = (b << 1) ^ (0u - (b >> 63) & 0xFEEDBABEDEADBEEFL);
+					// uint64_t x = (a = a + 5555555555555555555ULL + b);
+					// b = (b << 1) ^ (0u - (b >> 63) & 0xFEEDBABEDEADBEEFL);
+					// x ^= x >> 28;
+					// x ^= x * x | 29ULL;
+					// x ^= x >> 30;
+					// return x;
+
+					// Fails at 64TB, heavy warnings at 32TB. No anomalies up to 16TB.
+// rng=moverCounter64, seed=0x0
+// length= 32 terabytes (2^45 bytes), time= 41049 seconds
+//   Test Name                         Raw       Processed     Evaluation
+//   FPF-14+6/16:(0,14-0)              R= +12.6  p =  3.0e-11   VERY SUSPICIOUS
+//   FPF-14+6/16:(1,14-0)              R=  +6.9  p =  5.0e-6   unusual
+//   FPF-14+6/16:(2,14-0)              R=  +7.1  p =  3.3e-6   unusual
+//   FPF-14+6/16:(3,14-0)              R=  +7.0  p =  4.4e-6   unusual
+//   FPF-14+6/16:all                   R=  +7.3  p =  2.4e-6   mildly suspicious
+//   ...and 1129 test result(s) without anomalies
+//
+// rng=moverCounter64, seed=0x0
+// length= 64 terabytes (2^46 bytes), time= 82364 seconds
+//   Test Name                         Raw       Processed     Evaluation
+//   FPF-14+6/16:(0,14-0)              R= +25.7  p =  1.9e-23    FAIL !!
+//   FPF-14+6/16:(1,14-0)              R= +13.8  p =  2.0e-12   VERY SUSPICIOUS
+//   FPF-14+6/16:(2,14-0)              R= +13.4  p =  5.2e-12   VERY SUSPICIOUS
+//   FPF-14+6/16:(3,14-0)              R= +12.5  p =  3.7e-11   VERY SUSPICIOUS
+//   FPF-14+6/16:(4,14-0)              R=  +8.2  p =  3.5e-7   mildly suspicious
+//   FPF-14+6/16:all                   R= +17.2  p =  1.2e-15    FAIL !
+//   ...and 1153 test result(s) without anomalies
+					uint64_t x = a ^ b;
+					b += std::countl_zero((a += 7777777777777777777));
 					x ^= x >> 28;
-					x ^= x * x | 29ULL;
-					x ^= x >> 30;
+					x += x * x | 77;
+					x ^= x >> 27;
+					// x += x * x | 77;
+					// x ^= x >> 26;
+					// x += x * x | 77;
+					// x ^= x >> 25;
 					return x;
+
 				}
 
 				std::string moverCounter64::get_name() const { return "moverCounter64"; }
