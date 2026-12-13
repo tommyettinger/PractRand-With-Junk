@@ -5247,15 +5247,19 @@ namespace PractRand {
 //   FPF-14+6/16:(4,14-0)              R=  +8.2  p =  3.5e-7   mildly suspicious
 //   FPF-14+6/16:all                   R= +17.2  p =  1.2e-15    FAIL !
 //   ...and 1153 test result(s) without anomalies
+					// uint64_t x = a ^ b;
+					// b += std::countl_zero((a += 7777777777777777777));
+					// x ^= x >> 28;
+					// x += x * x | 77;
+					// x ^= x >> 27;
+					// return x;
+
+					// Passes 64TB with no anomalies.
 					uint64_t x = a ^ b;
 					b += std::countl_zero((a += 7777777777777777777));
-					x ^= x >> 28;
+					x ^= rotate64(x, 17) ^ rotate64(x, 27);
 					x += x * x | 77;
-					x ^= x >> 27;
-					// x += x * x | 77;
-					// x ^= x >> 26;
-					// x += x * x | 77;
-					// x ^= x >> 25;
+					x ^= rotate64(x, 37) ^ rotate64(x, 47);
 					return x;
 
 				}
