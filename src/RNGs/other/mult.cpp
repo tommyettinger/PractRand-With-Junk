@@ -4853,14 +4853,23 @@ namespace PractRand {
 					walker->handle(state);
 				}
 
-				//// Be careful, has late-occuring TMFn issues that can sometimes result in failures.
-				//// Not equidistributed at all; cannot produce some outputs and produces others more often.
-				//// Period is 2 to the 64; all states are allowed.
+
 				Uint64 thrustAlt64::raw64() {
-					Uint64 z = (state += UINT64_C(0x6C8E9CF570932BD5));
-					//z = (z ^ z >> 25) * z - (z ^ z >> 30) * (z + 0xEB44ACCAB455D165ULL);
-					z = (z ^ z >> 25) * (z | 0xA529L);
-					return z ^ (z >> 23);
+					//// Be careful, has late-occuring TMFn issues that can sometimes result in failures.
+					//// Not equidistributed at all; cannot produce some outputs and produces others more often.
+					//// Period is 2 to the 64; all states are allowed.
+					// Uint64 z = (state += UINT64_C(0x6C8E9CF570932BD5));
+					// z = (z ^ z >> 25) * (z | 0xA529L);
+					// return z ^ (z >> 23);
+
+					//// Passes 256TB with no anomalies.
+					//// Period is 2 to the 64; all states are allowed.
+					uint64_t x = (state += 7777777777777777777);
+					x ^= rotate64(x, 17) ^ rotate64(x, 27);
+					x += x * x | 77;
+					x ^= rotate64(x, 37) ^ rotate64(x, 47);
+					return x;
+
 				}
 
 				std::string thrustAlt64::get_name() const { return "thrustAlt64"; }
