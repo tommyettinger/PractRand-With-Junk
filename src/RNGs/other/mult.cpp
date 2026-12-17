@@ -4855,20 +4855,50 @@ namespace PractRand {
 
 
 				Uint64 thrustAlt64::raw64() {
-					//// Be careful, has late-occuring TMFn issues that can sometimes result in failures.
+					//// This is far from an ideal generator. It fails at 8TB on four TMFn tests, but also has several
+					//// earlier anomalies.
+// rng=thrustAlt64, seed=0x0
+// length= 2 gigabytes (2^31 bytes), time= 2.3 seconds
+//   Test Name                         Raw       Processed     Evaluation
+//   Gap-16:A                          R=  -5.4  p =1-1.7e-4   unusual
+//   ...and 645 test result(s) without anomalies
+//...
+// rng=thrustAlt64, seed=0x0
+// length= 64 gigabytes (2^36 bytes), time= 81.3 seconds
+//   Test Name                         Raw       Processed     Evaluation
+//   BCFN(2+1,13-0,T)                  R=  +9.9  p =  8.1e-5   unusual
+//   ...and 842 test result(s) without anomalies
+//...
+// rng=thrustAlt64, seed=0x0
+// length= 4 terabytes (2^42 bytes), time= 4942 seconds
+//   Test Name                         Raw       Processed     Evaluation
+//   [Low1/32]TMFn(2+9):wl             R= +20.1  p~=   6e-6    unusual
+//   [Low1/32]TMFn(2+10):wl            R= +20.4  p~=   5e-6    unusual
+//   [Low1/64]TMFn(2+8):wl             R= +21.1  p~=   2e-6    unusual
+//   ...and 1049 test result(s) without anomalies
+//
+// rng=thrustAlt64, seed=0x0
+// length= 8 terabytes (2^43 bytes), time= 9884 seconds
+//   Test Name                         Raw       Processed     Evaluation
+//   [Low1/32]TMFn(2+9):wl             R= +42.4  p~=   1e-18     FAIL !
+//   [Low1/32]TMFn(2+10):wl            R= +42.5  p~=   1e-18     FAIL !
+//   [Low1/64]TMFn(2+8):wl             R= +39.7  p~=   8e-17     FAIL !
+//   [Low1/64]TMFn(2+9):wl             R= +39.5  p~=   1e-16     FAIL
+//   ...and 1077 test result(s) without anomalies
 					//// Not equidistributed at all; cannot produce some outputs and produces others more often.
 					//// Period is 2 to the 64; all states are allowed.
-					// Uint64 z = (state += UINT64_C(0x6C8E9CF570932BD5));
-					// z = (z ^ z >> 25) * (z | 0xA529L);
-					// return z ^ (z >> 23);
+					Uint64 z = (state += UINT64_C(0x6C8E9CF570932BD5));
+					z = (z ^ z >> 25) * (z | 0xA529L);
+					return z ^ (z >> 23);
 
 					//// Passes 256TB with no anomalies.
+					//// Unlike the above generator, this is 1D-equidistributed.
 					//// Period is 2 to the 64; all states are allowed.
-					uint64_t x = (state += 7777777777777777777);
-					x ^= rotate64(x, 17) ^ rotate64(x, 27);
-					x += x * x | 77;
-					x ^= rotate64(x, 37) ^ rotate64(x, 47);
-					return x;
+					// uint64_t x = (state += 7777777777777777777);
+					// x ^= rotate64(x, 17) ^ rotate64(x, 27);
+					// x += x * x | 77;
+					// x ^= rotate64(x, 37) ^ rotate64(x, 47);
+					// return x;
 
 				}
 
