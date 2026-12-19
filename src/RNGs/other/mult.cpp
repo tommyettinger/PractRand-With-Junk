@@ -4887,9 +4887,9 @@ namespace PractRand {
 //   ...and 1077 test result(s) without anomalies
 					//// Not equidistributed at all; cannot produce some outputs and produces others more often.
 					//// Period is 2 to the 64; all states are allowed.
-					Uint64 z = (state += UINT64_C(0x6C8E9CF570932BD5));
-					z = (z ^ z >> 25) * (z | 0xA529L);
-					return z ^ (z >> 23);
+					// Uint64 z = (state += UINT64_C(0x6C8E9CF570932BD5));
+					// z = (z ^ z >> 25) * (z | 0xA529L);
+					// return z ^ (z >> 23);
 
 					//// Passes 256TB with no anomalies.
 					//// Unlike the above generator, this is 1D-equidistributed.
@@ -4899,6 +4899,18 @@ namespace PractRand {
 					// x += x * x | 77;
 					// x ^= rotate64(x, 37) ^ rotate64(x, 47);
 					// return x;
+
+					//// Gets a "suspicious" anomaly at 64TB.
+// rng=thrustAlt64, seed=0x0
+// length= 64 terabytes (2^46 bytes), time= 80007 seconds
+//   Test Name                         Raw       Processed     Evaluation
+//   BCFN(2+1,13-0,T)                  R= +13.8  p =  6.6e-7   suspicious
+//   ...and 1158 test result(s) without anomalies
+					uint64_t x = (state += 7777777777777777777);
+					x ^= rotate64(x, 17) ^ rotate64(x, 27);
+					x += x * x | 77;
+					x ^= x >> 27;
+					return x;
 
 				}
 
