@@ -1634,13 +1634,23 @@ namespace PractRand {
 					// TriopsReducedRandom
 					// Passes 256TB with no anomalies.
 					// Period is 2 to the 192.
-					const uint64_t a = (state0 ^ state0 >> 31) * 0x3C79AC492BA7B653UL;
-					const uint64_t b = (state1 ^ state1 >> 29) * 0x1C69B3F74AC4AE35UL;
-					const uint64_t c = (state2 ^ state2 >> 30) * 0xBEA225F9EB34556DUL;
-					state0 += 0xB492F903DF242A79L;
-					state1 += a + std::countl_zero(a);
-					state2 += b + std::countl_zero(a | b);
-					return a + b + c;
+					// const uint64_t a = (state0 ^ state0 >> 31) * 0x3C79AC492BA7B653UL;
+					// const uint64_t b = (state1 ^ state1 >> 29) * 0x1C69B3F74AC4AE35UL;
+					// const uint64_t c = (state2 ^ state2 >> 30) * 0xBEA225F9EB34556DUL;
+					// state0 += 0xB492F903DF242A79L;
+					// state1 += a + std::countl_zero(a);
+					// state2 += b + std::countl_zero(a | b);
+					// return a + b + c;
+
+					// Passes 256TB with no anomalies.
+					// Guaranteed minimum period of 2 to the 64.
+					const uint64_t a = state0;
+					const uint64_t b = state1;
+					const uint64_t c = state2;
+					state0 = 0xD3833E804F4C574BL + a;
+					state1 = rotate64(b, 25) ^ a;
+					state2 = rotate64(c, 50) + b;
+					return c;
 
 				}
 				std::string oriole64::get_name() const { return "oriole64"; }
