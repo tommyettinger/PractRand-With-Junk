@@ -1642,14 +1642,23 @@ namespace PractRand {
 					// state2 += b + std::countl_zero(a | b);
 					// return a + b + c;
 
+					// BuzzRandom
 					// Passes 256TB with no anomalies.
 					// Guaranteed minimum period of 2 to the 64.
+					// const uint64_t a = state0;
+					// const uint64_t b = state1;
+					// const uint64_t c = state2;
+					// state0 = 0xD3833E804F4C574BL + a;
+					// state1 = rotate64(b, 25) ^ a;
+					// state2 = rotate64(c, 50) + b;
+					// return c;
+
 					const uint64_t a = state0;
 					const uint64_t b = state1;
 					const uint64_t c = state2;
-					state0 = 0xD3833E804F4C574BL + a;
-					state1 = rotate64(b, 25) ^ a;
-					state2 = rotate64(c, 50) + b;
+					state0 = 5555555555555555555L + a;
+					state1 = rotate64(b, 24) ^ a;
+					state2 = rotate64(c, 42) + b;
 					return c;
 
 				}

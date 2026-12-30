@@ -7958,15 +7958,28 @@ namespace PractRand {
 					// Goblin3Random
 					// Passes 128TB with no anomalies.
 					// Period is 2 to the 192. Exactly 1D-equidistributed.
-					uint64_t a = (stateA += 7777777777777777777UL);
-					uint64_t b = (stateB += a + std::countl_zero(a));
-					uint64_t x = (stateC += b + std::countl_zero(a &= b));
-					x ^= x >> 27 ^ a;
-					x *= 5555555555555555555UL;
-					x ^= x >> 33 ^ b;
-					x *= 3333333333333333333UL;
-					x ^= x >> 27;
-					return x;
+					// uint64_t a = (stateA += 7777777777777777777UL);
+					// uint64_t b = (stateB += a + std::countl_zero(a));
+					// uint64_t x = (stateC += b + std::countl_zero(a &= b));
+					// x ^= x >> 27 ^ a;
+					// x *= 5555555555555555555UL;
+					// x ^= x >> 33 ^ b;
+					// x *= 3333333333333333333UL;
+					// x ^= x >> 27;
+					// return x;
+
+
+					// As-is, gets one "unusual" anomaly at 16TB, no more up to 32TB.
+					// Probably can be adjusted to do better.
+					const uint64_t a = stateA;
+					const uint64_t b = stateB;
+					const uint64_t c = stateC;
+					const uint64_t d = stateD;
+					stateA = 5555555555555555555L + a;
+					stateB = rotate64(c, 11) ^ a;
+					stateC = rotate64(d, 22) + b;
+					stateD = rotate64(b, 44) + c;
+					return d;
 				}
 
 				std::string lizard256::get_name() const { return "lizard256"; }
@@ -8591,17 +8604,17 @@ namespace PractRand {
 					// Period is 2 to the 64 minimum, but likely 2 to the 319 expected. 2 to the 29 possible streams.
 					// Tested stream for the 128TB run was 0xAE74B1E2EC772A2FULL, seed 0.
 					// Tested stream for the 256TB run was 0xA3985844D4F08E63ULL, seed 1.
-					 const uint64_t fa = stateA;
-					 const uint64_t fb = stateB;
-					 const uint64_t fc = stateC;
-					 const uint64_t fd = stateD;
-					 const uint64_t fe = stateE;
-					stateA = fa + stream;
-					stateB = fa ^ fe;
-					stateC = fb + fd;
-					stateD = rotate64(fc, 44);
-					stateE = fb + fc;
-					return fb;
+					// const uint64_t fa = stateA;
+					// const uint64_t fb = stateB;
+					// const uint64_t fc = stateC;
+					// const uint64_t fd = stateD;
+					// const uint64_t fe = stateE;
+					// stateA = fa + stream;
+					// stateB = fa ^ fe;
+					// stateC = fb + fd;
+					// stateD = rotate64(fc, 44);
+					// stateE = fb + fc;
+					// return fb;
 
 
 					// BassD in https://quick-bench.com/q/E-wxFyZQMlGJaN-Rflh_IkObTOU
@@ -8622,34 +8635,33 @@ namespace PractRand {
 					// Goblin5Random
 					// Passes 128TB with no anomalies.
 					// Period is 2 to the 320. 1D-equidistributed.
-					// uint64_t a = (stateA += 7777777777777777777UL);
-					// uint64_t b = (stateB += a + std::countl_zero(a));
-					// uint64_t c = (stateC += b + std::countl_zero(a &= b));
-					// uint64_t d = (stateD += c + std::countl_zero(a &= c));
-					// uint64_t x = (stateE += d + std::countl_zero(a &= d));
-					// x ^= x >> 27 ^ a;
-					// x *= 5555555555555555555UL;
-					// x ^= x >> 33 ^ b ^ c ^ d;
-					// x *= 3333333333333333333UL;
-					// x ^= x >> 27;
-					// return x;
-
-					// Goblin6Random
-				    // Passes 128TB with no anomalies.
-					// Period is 2 to the 384. Exactly 1D-equidistributed.
 					uint64_t a = (stateA += 7777777777777777777UL);
 					uint64_t b = (stateB += a + std::countl_zero(a));
 					uint64_t c = (stateC += b + std::countl_zero(a &= b));
 					uint64_t d = (stateD += c + std::countl_zero(a &= c));
-					uint64_t e = (stateE += d + std::countl_zero(a &= d));
-					uint64_t x = (stream += e + std::countl_zero(a &= e));
+					uint64_t x = (stateE += d + std::countl_zero(a &= d));
 					x ^= x >> 27 ^ a;
 					x *= 5555555555555555555UL;
-					x ^= x >> 33 ^ b ^ c ^ d ^ e;
+					x ^= x >> 33 ^ b ^ c ^ d;
 					x *= 3333333333333333333UL;
 					x ^= x >> 27;
 					return x;
 
+					// Goblin6Random
+				    // Passes 128TB with no anomalies.
+					// Period is 2 to the 384. Exactly 1D-equidistributed.
+					// uint64_t a = (stateA += 7777777777777777777UL);
+					// uint64_t b = (stateB += a + std::countl_zero(a));
+					// uint64_t c = (stateC += b + std::countl_zero(a &= b));
+					// uint64_t d = (stateD += c + std::countl_zero(a &= c));
+					// uint64_t e = (stateE += d + std::countl_zero(a &= d));
+					// uint64_t x = (stream += e + std::countl_zero(a &= e));
+					// x ^= x >> 27 ^ a;
+					// x *= 5555555555555555555UL;
+					// x ^= x >> 33 ^ b ^ c ^ d ^ e;
+					// x *= 3333333333333333333UL;
+					// x ^= x >> 27;
+					// return x;
 				}
 
 				std::string overload320::get_name() const { return "overload320"; }
